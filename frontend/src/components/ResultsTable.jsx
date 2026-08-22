@@ -1,12 +1,15 @@
 const COLUMNS = [
+  { key: "sourceFile", label: "Source File" },
   { key: "title", label: "Title" },
   { key: "price", label: "Price" },
   { key: "bhk", label: "BHK" },
+  { key: "bathrooms", label: "Baths" },
   { key: "area", label: "Area" },
   { key: "propertyType", label: "Type" },
   { key: "transactionType", label: "Sale/Rent" },
   { key: "location", label: "Location" },
   { key: "contact", label: "Contact" },
+  { key: "agent", label: "Agent" },
 ];
 
 export default function ResultsTable({ rows, setRows, onExport, exporting }) {
@@ -23,6 +26,8 @@ export default function ResultsTable({ rows, setRows, onExport, exporting }) {
     );
   }
 
+  const reviewCount = rows.filter((r) => r.needsReview).length;
+
   function updateCell(id, key, value) {
     setRows(rows.map((r) => (r.id === id ? { ...r, [key]: value } : r)));
   }
@@ -32,6 +37,9 @@ export default function ResultsTable({ rows, setRows, onExport, exporting }) {
       <div className="results-header">
         <div className="panel-label">
           <span className="dot" /> EXTRACTED LISTINGS ({rows.length})
+          {reviewCount > 0 && (
+            <span className="review-badge">{reviewCount} need review</span>
+          )}
         </div>
         <button className="export-btn" onClick={onExport} disabled={exporting}>
           {exporting ? "PREPARING…" : "DOWNLOAD EXCEL"}
@@ -42,14 +50,29 @@ export default function ResultsTable({ rows, setRows, onExport, exporting }) {
         <table>
           <thead>
             <tr>
+              <th></th>
               {COLUMNS.map((c) => (
                 <th key={c.key}>{c.label}</th>
               ))}
+              <th>Confidence</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.id}>
+              <tr
+                key={row.id}
+                className={row.needsReview ? "row-needs-review" : ""}
+              >
+                <td
+                  className="review-cell"
+                  title={
+                    row.needsReview
+                      ? "Low confidence - please check"
+                      : "Looks good"
+                  }
+                >
+                  {row.needsReview ? "⚠" : "✓"}
+                </td>
                 {COLUMNS.map((c) => (
                   <td key={c.key}>
                     <input
@@ -60,6 +83,9 @@ export default function ResultsTable({ rows, setRows, onExport, exporting }) {
                     />
                   </td>
                 ))}
+                <td className="confidence-cell">
+                  {Math.round((row.confidence || 0) * 100)}%
+                </td>
               </tr>
             ))}
           </tbody>

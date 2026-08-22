@@ -1,8 +1,9 @@
 const express = require("express");
 const multer = require("multer");
-const pdfco = require("../services/pdfco.service");
 const gemini = require("../services/gemini.service");
 const excel = require("../services/excel.service");
+const validation = require("../services/validation.service");
+const postprocess = require("../services/postprocess.service");
 
 const router = express.Router();
 const upload = multer({
@@ -14,14 +15,19 @@ router.post("/extract", upload.single("file"), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: "No file uploaded" });
 
-    const fileUrl = await pdfco.uploadFile(
-      req.file.buffer,
-      req.file.originalname,
-    );
-    const rawText = await pdfco.extractText(fileUrl);
-    const rows = await gemini.structureListings(rawText);
+    if (req.file.mimetype === "application/pdf") {
+      const check = await validation.validatePdf(req.file.buffer);
+      if (!check.valid) return res.status(400).json({ error: check.reason });
+    }
 
-    res.json({ rows, rawText });
+    const rawRows = await gemini.structureListings({
+      fileBuffer: req.file.buffer,
+      mimeType: req.file.mimetype,
+    });
+
+    const rows = postprocess.normalize(rawRows);
+
+    res.json({ rows });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: err.message || "Extraction failed" });

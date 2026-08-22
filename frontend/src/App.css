@@ -239,3 +239,83 @@ td input:focus {
   margin-bottom: 16px;
   font-size: 14px;
 }
+
+
+
+.review-badge {
+  margin-left: 10px;
+  background: #fef3c7;
+  color: #92400e;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+tr.row-needs-review td {
+  background: #fffbeb;
+}
+
+.review-cell {
+  text-align: center;
+  font-size: 14px;
+  width: 28px;
+}
+
+.confidence-cell {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: #374151;
+}
+
+
+.dropzone-compact {
+  padding: 14px;
+}
+
+.file-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  max-height: 140px;
+  overflow-y: auto;
+  border: 1px solid #e5e7eb;
+}
+
+.file-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  font-size: 13px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.file-list li:last-child {
+  border-bottom: none;
+}
+
+.file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-remove {
+  background: none;
+  border: none;
+  color: #9ca3af;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 0 0 0 8px;
+}
+
+.file-remove:hover:not(:disabled) {
+  color: #ef4444;
+}
+
+.file-remove:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
